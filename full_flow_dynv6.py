@@ -30,10 +30,13 @@ MX_PRIORITY = int(os.environ.get("DYNV6_MX_PRIORITY", "10"))
 
 MAIL = os.environ.get("DYNV6_MAIL_BASE", "https://mail.niceidc.cn/api/v1").rstrip("/")
 MAIL_DOMAIN = os.environ.get("DYNV6_MAIL_DOMAIN", "minecraft.lc")
-MAIL_KEY = os.environ.get(
-    "DYNV6_MAIL_KEY", "tms_qTMn4BtWiLYvCW5fAzqpeIq2gdgNmcFDbzdeGywu0hg"
+SHORT_BASE = os.environ.get(
+    "DYNV6_SHORT_BASE", "https://mail.minecraft.fashion/api/v1"
+).rstrip("/")
+SHORT_KEY = os.environ.get(
+    "DYNV6_SHORT_KEY", "tms_rRQ_SmsInHHRdEKzRrNUbTFqmnQcdbj5GyVqZxahgL8"
 )
-SHORT_DOMAINS = os.environ.get("DYNV6_SHORT_DOMAINS", MAIL + "/short/domains")
+SHORT_DOMAINS = os.environ.get("DYNV6_SHORT_DOMAINS", SHORT_BASE + "/short/domains")
 
 PROXY = os.environ.get("DYNV6_PROXY", "").strip()
 HEADLESS = os.environ.get("DYNV6_HEADLESS", "1") == "1"
@@ -304,7 +307,7 @@ def add_mx(api: requests.Session, zone: dict):
 def import_short(domain: str) -> tuple[bool, str]:
     r = mail_request(
         "POST", SHORT_DOMAINS,
-        headers={"X-API-Key": MAIL_KEY, "Content-Type": "application/json"},
+        headers={"X-API-Key": SHORT_KEY, "Content-Type": "application/json"},
         json={"domains": [domain]},
     )
     try:
