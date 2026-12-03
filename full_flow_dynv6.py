@@ -304,6 +304,33 @@ def add_mx(api: requests.Session, zone: dict):
     emit("MX:", zone["name"], "@ + * ->", MX, MX_PRIORITY)
 
 
+def wait_mx(domain: str, timeout: float = 60) -> bool:
+    """Wait until public DNS returns the MX target before importing the domain."""
+    target = MX.rstrip(".").lower()
+    deadline = time.time() + timeout
+    sess = requests.Session()
+    sess.trust_env = False
+    if PROXY:
+        sess.proxies = {"http": PROXY, "https": PROXY}
+    while time.time() < deadline:
+        for url in ("https://cloudflare-dns.com/dns-query",
+                    "https://dns.google/resolve"):
+            try:
+                r = sess.get(url, params={"name": domain, "type": "MX"},
+                             headers={"Accept": "application/dns-json"}, timeout=8)
+                if not r.ok:
+                    continue
+                for ans in r.json().get("Answer", []):
+                    if ans.get("type") == 15 and target in (ans.get("data") or "").lower():
+                        emit("MX DNS:", domain, "ready")
+                        return True
+            except Exception:
+                pass
+        time.sleep(3)
+    emit("MX DNS:", domain, "timeout")
+    return False
+
+
 def import_short(domain: str) -> tuple[bool, str]:
     r = mail_request(
         "POST", SHORT_DOMAINS,
@@ -362,6 +389,7 @@ def main() -> int:
     for _ in range(ZONES_PER):
         z = create_zone(api)
         add_mx(api, z)
+        wait_mx(z["name"])
         zones.append(z["name"])
         ok, detail = import_short(z["name"])
         if not ok:
