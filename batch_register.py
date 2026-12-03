@@ -111,6 +111,23 @@ def run_attempt(lane: int, attempt: int, args, env: dict[str, str]) -> dict:
         )
         with _lock:
             _active_procs[proc.pid] = proc
+        timed_out = threading.Event()
+
+        def _kill_tree():
+            timed_out.set()
+            try:
+                if os.name == "nt":
+                    subprocess.run(["taskkill", "/PID", str(proc.pid), "/T", "/F"],
+                                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                                   creationflags=subprocess.CREATE_NO_WINDOW)
+                else:
+                    proc.kill()
+            except Exception:
+                pass
+
+        watchdog = threading.Timer(args.attempt_timeout, _kill_tree)
+        watchdog.daemon = True
+        watchdog.start()
         assert proc.stdout is not None
         for raw in proc.stdout:
             line = raw.rstrip("\r\n")
@@ -119,7 +136,13 @@ def run_attempt(lane: int, attempt: int, args, env: dict[str, str]) -> dict:
             lines.append(line)
             emit(f"[lane {lane}] {line}")
         rc = proc.wait()
+        watchdog.cancel()
         result = parse_result(lines, rc, time.time() - t0)
+        if timed_out.is_set():
+            result["status"] = "FAIL"
+            result.setdefault("error_tail", [])
+            result["error_tail"] = (result["error_tail"] or []) + ["attempt timeout"]
+            result["timeout"] = True
     except Exception as e:
         result = {
             "status": "FAIL", "site_error": False, "rc": -1,
@@ -128,6 +151,10 @@ def run_attempt(lane: int, attempt: int, args, env: dict[str, str]) -> dict:
             "import_failures": None, "error_tail": [f"{type(e).__name__}: {e}"],
         }
     finally:
+        try:
+            watchdog.cancel()
+        except Exception:
+            pass
         if proc is not None:
             with _lock:
                 _active_procs.pop(proc.pid, None)
@@ -181,6 +208,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--chrome", default=os.environ.get("CHROME_EXECUTABLE", ""))
     ap.add_argument("--mail-key", default=os.environ.get("DYNV6_MAIL_KEY", DEFAULT_MAIL_KEY))
     ap.add_argument("--site-error-limit", type=int, default=10)
+    ap.add_argument("--attempt-timeout", type=int, default=600,
+                    help="hard timeout per account process in seconds")
     args = ap.parse_args(argv)
 
     workers = max(1, min(16, args.workers))
