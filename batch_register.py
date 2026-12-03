@@ -21,7 +21,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 FLOW = ROOT / "full_flow_dynv6.py"
 DEFAULT_CHROME = r"C:\Program Files\Google\Chrome\Application\chrome.exe"
-DEFAULT_MAIL_KEY = "tms_qTMn4BtWiLYvCW5fAzqpeIq2gdgNmcFDbzdeGywu0hg"
+DEFAULT_SHORT_KEY = "tms_rRQ_SmsInHHRdEKzRrNUbTFqmnQcdbj5GyVqZxahgL8"
 
 FIRST = ["oliver", "sophia", "daniel", "chloe", "liam", "grace", "noah", "mia",
          "lucas", "ella", "owen", "ruby", "caleb", "ivy", "miles", "henry"]
@@ -206,7 +206,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--out-dir", default="out")
     ap.add_argument("--proxy", default=os.environ.get("DYNV6_PROXY", ""))
     ap.add_argument("--chrome", default=os.environ.get("CHROME_EXECUTABLE", ""))
-    ap.add_argument("--mail-key", default=os.environ.get("DYNV6_MAIL_KEY", DEFAULT_MAIL_KEY))
+    ap.add_argument("--short-key", default=os.environ.get("DYNV6_SHORT_KEY", DEFAULT_SHORT_KEY))
     ap.add_argument("--site-error-limit", type=int, default=10)
     ap.add_argument("--attempt-timeout", type=int, default=600,
                     help="hard timeout per account process in seconds")
@@ -231,7 +231,7 @@ def main(argv: list[str] | None = None) -> int:
     env["DYNV6_PROXY"] = proxy
     env["DYNV6_ZONES"] = str(zones)
     env["DYNV6_MAIL_LOCK"] = str(args.out_dir / "mail.lock")
-    env["DYNV6_MAIL_KEY"] = args.mail_key
+    env["DYNV6_SHORT_KEY"] = args.short_key
     env["CHROME_EXECUTABLE"] = chrome
 
     emit(f"[dynv6] workers={workers} count={count} zones={zones} max_attempts={max_attempts} proxy={'yes' if proxy else 'none'}")
