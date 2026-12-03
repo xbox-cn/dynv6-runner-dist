@@ -5,8 +5,8 @@
 #   2. 运行时会从公开仓库 xbox-cn/dynv6-runner-dist 拉取代码
 #   3. Actions -> dynv6 Register Runner -> Run workflow
 #
-# 默认: 1 job x 5 workers x 5 accounts x 3 zones = 75 个子域。
-# 测试时保持 job_count=1；确认稳定后再加 job。
+# 默认: 256 job x 5 workers x 15 accounts x 3 zones = 57,600 个子域。
+# 测试时把 job_count 设为 1；确认稳定后再放大。
 
 name: dynv6 Register Runner
 
@@ -14,9 +14,9 @@ on:
   workflow_dispatch:
     inputs:
       job_count:
-        description: "并行 job 数"
+        description: "并行 job 数（1-256；每个 job 独立 runner）"
         required: false
-        default: "1"
+        default: "256"
       workers:
         description: "每个 job 的并发 lane 数"
         required: false
@@ -24,7 +24,7 @@ on:
       count:
         description: "每个 lane 的目标账号数"
         required: false
-        default: "5"
+        default: "15"
       zones:
         description: "每个账号创建的子域数"
         required: false
@@ -53,7 +53,7 @@ jobs:
         env:
           N: ${{ inputs.job_count }}
         run: |
-          M=$(python3 -c "import json,os;n=max(1,min(64,int(os.environ.get('N') or 1)));print(json.dumps(list(range(n))))")
+          M=$(python3 -c "import json,os;n=max(1,min(256,int(os.environ.get('N') or 1)));print(json.dumps(list(range(n))))")
           echo "matrix=$M" >> "$GITHUB_OUTPUT"
           echo "matrix=$M"
 
