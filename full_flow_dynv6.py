@@ -170,7 +170,8 @@ def solve_v2(sitekey: str, url: str) -> str:
     emit("solver:", " ".join(cmd[:6]), "...")
     r = subprocess.run(
         cmd, cwd=str(Path(SOLVER).resolve().parent),
-        capture_output=True, text=True, timeout=320,
+        capture_output=True, text=True, encoding="utf-8", errors="replace",
+        timeout=320,
     )
     token = None
     for line in r.stdout.splitlines():
