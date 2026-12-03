@@ -21,7 +21,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 FLOW = ROOT / "full_flow_dynv6.py"
 DEFAULT_CHROME = r"C:\Program Files\Google\Chrome\Application\chrome.exe"
-DEFAULT_SHORT_KEY = "tms_rRQ_SmsInHHRdEKzRrNUbTFqmnQcdbj5GyVqZxahgL8"
+DEFAULT_SHORT_KEY = "tms_qTMn4BtWiLYvCW5fAzqpeIq2gdgNmcFDbzdeGywu0hg"
 
 FIRST = ["oliver", "sophia", "daniel", "chloe", "liam", "grace", "noah", "mia",
          "lucas", "ella", "owen", "ruby", "caleb", "ivy", "miles", "henry"]
